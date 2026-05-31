@@ -1,0 +1,51 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Neural Style Transfer</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f9; }
+    input { margin: 10px 0; }
+    button { padding: 10px 20px; background: #0078d7; color: white; border: none; cursor: pointer; }
+    button:hover { background: #005a9e; }
+    #result { margin-top: 20px; }
+    img { max-width: 400px; margin-top: 20px; border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <h1>Neural Style Transfer</h1>
+  <form id="uploadForm">
+    <label>Content Image:</label><br>
+    <input type="file" id="content" accept="image/*"><br>
+    <label>Style Image:</label><br>
+    <input type="file" id="style" accept="image/*"><br>
+    <button type="button" onclick="transfer()">Apply Style</button>
+  </form>
+  <div id="result"></div>
+
+  <script>
+    async function transfer() {
+      const content = document.getElementById("content").files[0];
+      const style = document.getElementById("style").files[0];
+      if (!content || !style) {
+        alert("Please upload both images!");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("content", content);
+      formData.append("style", style);
+
+      const response = await fetch("http://127.0.0.1:5000/style-transfer", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+      document.getElementById("result").innerHTML =
+        `<h3>Result:</h3><img src="${data.result}" alt="Styled Image">`;
+    }
+  </script>
+</body>
+</html>
